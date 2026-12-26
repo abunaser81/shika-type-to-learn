@@ -6,7 +6,7 @@ Free typing lessons in **English** and **বাংলা**, inspired by the less
 
 ## Features
 
-- Beginner, Intermediate and Advanced levels in both English and Bangla (36 built-in lessons)
+- 650 generated lessons in English and Bangla: Easy, Medium, Hard, Very Hard and Grammar (65 per level per language), all with proper sentences
 - Guided lesson path grouped into units, like the reference site
 - Keyboard practice with an on-screen keyboard that highlights the next key
 - Live speed (WPM), accuracy, timer and completion progress
