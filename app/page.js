@@ -12,7 +12,7 @@ const chars = (s) => [...String(s)];
 
 export default function Home() {
   const [lang, setLang] = useState('en');
-  const [level, setLevel] = useState('beginner');
+  const [level, setLevel] = useState('easy');
   const [custom, setCustom] = useState([]);
   const [lesson, setLesson] = useState(LESSONS[0]);
   const [typed, setTyped] = useState('');
@@ -29,8 +29,10 @@ export default function Home() {
   const [err, setErr] = useState('');
   const [adminKey, setAdminKey] = useState('');
   const [admin, setAdmin] = useState(null);
-  const [newLesson, setNewLesson] = useState({ title: '', text: '', lang: 'en', level: 'beginner' });
+  const [soundOn, setSoundOn] = useState(true);
+  const [newLesson, setNewLesson] = useState({ title: '', text: '', lang: 'en', level: 'easy' });
   const inputRef = useRef(null);
+  const audioRef = useRef(null);
   const allLessons = useMemo(() => [...LESSONS, ...custom], [custom]);
   const shown = allLessons.filter((l) => l.lang === lang && l.level === level);
   const target = chars(lesson.text);
@@ -38,13 +40,56 @@ export default function Home() {
   const correct = typedChars.filter((c, i) => c === target[i]).length;
   const accuracy = typedChars.length ? Math.round((correct / typedChars.length) * 100) : 100;
   const wpm = elapsed > 2 ? Math.round((correct / 5) / (elapsed / 60)) : 0;
-  const doneCount = Object.keys(progress).length;
-  const avg = (k) => doneCount ? Math.round(Object.values(progress).reduce((a, p) => a + (p[k] || 0), 0) / doneCount) : 0;
+  const doneCount = Object.keys(progress).filter((id) => allLessons.some((l) => l.id === id)).length;
+  const avg = (k) => doneCount ? Math.round(Object.values(progress).reduce((a, p) => a + (p[k] || 0), 0) / Math.max(1, Object.keys(progress).length)) : 0;
   const minutes = Math.round(Object.values(progress).reduce((a, p) => a + (p.seconds || 0), 0) / 60);
+
+  // --- Sound: key click, correct/wrong tones, spoken letter/word ---
+  function tone(freq, dur = 0.07, type = 'sine', gain = 0.06, delay = 0) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioRef.current) audioRef.current = new AC();
+      const ctx = audioRef.current;
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator(); const g = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + dur + 0.02);
+    } catch {}
+  }
+  function speak(text) {
+    if (!soundOn || !text || typeof window === 'undefined' || !window.speechSynthesis) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lesson.lang === 'bn' ? 'bn-BD' : 'en-GB';
+      u.rate = text.length === 1 ? 0.9 : 1.05;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+  function keySound(ch, isCorrect, word) {
+    if (!soundOn) return;
+    tone(1900, 0.03, 'square', 0.025); // key click
+    if (isCorrect) tone(880, 0.08, 'sine', 0.05, 0.02); // correct ding
+    else tone(170, 0.16, 'sawtooth', 0.06, 0.02); // wrong buzz
+    if (word) speak(word); // spoken word when space is typed
+    else if (/[A-Za-z0-9\u0980-\u09FF]/.test(ch)) speak(ch); // spoken letter
+  }
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    localStorage.setItem('shika-sound', next ? 'on' : 'off');
+    if (!next && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (next) setTimeout(() => tone(880, 0.1, 'sine', 0.06), 30);
+  }
 
   useEffect(() => {
     try {
       setProgress(JSON.parse(localStorage.getItem('shika-progress') || '{}'));
+      if (localStorage.getItem('shika-sound') === 'off') setSoundOn(false);
       const t = localStorage.getItem('shika-token') || '';
       if (t) { setToken(t); api({ action: 'me', token: t }).then((d) => { setUser(d.user); if (d.user.progress) setProgress((p) => ({ ...p, ...d.user.progress })); }).catch(() => localStorage.removeItem('shika-token')); }
     } catch {}
@@ -65,6 +110,8 @@ export default function Home() {
     const ok = tc.filter((c, i) => c === target[i]).length;
     const res = { wpm: Math.max(1, Math.round((ok / 5) / (Math.max(seconds, 1) / 60))), accuracy: Math.round((ok / tc.length) * 100), seconds: Math.round(seconds) };
     setResult(res);
+    tone(880, 0.12, 'sine', 0.06); tone(1175, 0.14, 'sine', 0.06, 0.12); tone(1568, 0.2, 'sine', 0.06, 0.24);
+    setTimeout(() => speak(lesson.lang === 'bn' ? 'পাঠ শেষ হয়েছে। খুব ভালো!' : 'Lesson complete. Well done!'), 450);
     setProgress((p) => {
       const next = { ...p };
       if (!next[lesson.id] || res.wpm > next[lesson.id].wpm) next[lesson.id] = { ...res, at: Date.now() };
@@ -79,10 +126,17 @@ export default function Home() {
   }
   function onType(e) {
     if (result) return;
-    let value = chars(e.target.value).slice(0, target.length).join('');
+    const value = chars(e.target.value).slice(0, target.length).join('');
+    const vc = chars(value);
+    if (vc.length > typedChars.length) {
+      const i = vc.length - 1; const ch = vc[i];
+      let word = '';
+      if (ch === ' ') { const before = target.slice(0, i).join(''); word = before.split(' ').pop() || ''; }
+      keySound(ch, ch === target[i], word);
+    }
     if (!started && value) setStarted(Date.now());
     setTyped(value);
-    if (chars(value).length >= target.length) finish(value, started ? (Date.now() - started) / 1000 : 1);
+    if (vc.length >= target.length) finish(value, started ? (Date.now() - started) / 1000 : 1);
   }
   async function submitAuth(e) {
     e.preventDefault(); setErr('');
@@ -102,25 +156,27 @@ export default function Home() {
     e.preventDefault(); setErr('');
     try {
       const d = await api({ action: 'addLesson', adminKey, lesson: newLesson });
-      setCustom((c) => [...c, d.lesson]); setNewLesson({ title: '', text: '', lang: 'en', level: 'beginner' });
+      setCustom((c) => [...c, d.lesson]); setNewLesson({ title: '', text: '', lang: 'en', level: 'easy' });
       setMsg('Lesson added: ' + d.lesson.title);
     } catch (ex) { setErr(ex.message); }
   }
   const nextChar = (target[typedChars.length] || '').toLowerCase();
   const units = [...new Set(shown.map((l) => l.unit))];
+  const soundBtn = <button className="btn ghost" onClick={toggleSound} aria-pressed={soundOn} title="Toggle key sounds and spoken letters">{soundOn ? '🔊 Sound On' : '🔇 Muted'}</button>;
 
   return (
     <div>
       <header className="topbar"><div className="topbar-in">
         <a className="logo" href="#top">shika<span>type</span></a>
         <nav className="nav"><a href="#lessons">Lessons</a><a href="#practice">Practice</a><a href="#leaderboard">Leaderboard</a><a href="#admin">Admin</a></nav>
+        {soundBtn}
         {user ? <><span>👋 {user.name}</span><button className="btn ghost" onClick={logout}>Log Out</button></>
           : <><button className="btn ghost" onClick={() => setAuthMode('login')}>Log In</button><button className="btn" onClick={() => setAuthMode('signup')}>Sign Up Free!</button></>}
       </div></header>
 
       <section className="hero" id="top"><div className="hero-in">
         <div><h1>Shika Type to Learn</h1>
-          <p>Learn to type free in <b>English</b> and <b>বাংলা</b>. Beginner, intermediate and advanced lessons with keyboard practice, progress tracking and a friendly leaderboard — no payment, ever.</p>
+          <p>Learn to type free in <b>English</b> and <b>বাংলা</b> with {allLessons.length} lessons: Easy, Medium, Hard and Very Hard, with keyboard practice, sound, progress tracking and a friendly leaderboard — no payment, ever.</p>
           <div className="row"><a className="btn" href="#lessons">Start Learning →</a>{!user && <button className="btn ghost" onClick={() => setAuthMode('signup')}>Create Free Account</button>}</div>
         </div>
         <div className="hero-card"><h3>Your Progress</h3><div className="stats">
@@ -145,28 +201,28 @@ export default function Home() {
                   {lv.label}<small>{lv.hint} · {allLessons.filter((l) => l.lang === lang && l.level === lv.id && progress[l.id]).length}/{allLessons.filter((l) => l.lang === lang && l.level === lv.id).length} complete</small>
                 </button>))}
             </div>
-            <div className="panel"><h3>Typing Practice</h3><p className="muted">Reinforcement, stories and assessments are built into the lesson path. Finish a lesson to unlock your best score on the leaderboard.</p>
-              <button className="btn teal" onClick={() => startLesson(shown.find((l) => !progress[l.id]) || shown[0])}>Continue {LEVELS.find((l) => l.id === level).label} →</button></div>
+            <div className="panel"><h3>Typing Practice</h3><p className="muted">{allLessons.length} proper-sentence lessons in English and Bangla. Finish a lesson to unlock your best score on the leaderboard.</p>
+              <button className="btn teal" onClick={() => startLesson(shown.find((l) => !progress[l.id]) || shown[0])}>Continue {LEVELS.find((l) => l.id === level)?.label} →</button></div>
           </aside>
 
           <section>
             <div className="panel">
-              <div className="row"><h2 style={{ margin: 0 }}>{lang === 'bn' ? 'বাংলা' : 'English'} · {LEVELS.find((l) => l.id === level).label}</h2><span className="spacer" />
+              <div className="row"><h2 style={{ margin: 0 }}>{lang === 'bn' ? 'বাংলা' : 'English'} · {LEVELS.find((l) => l.id === level)?.label}</h2><span className="spacer" />
               <span className="muted">{shown.filter((l) => progress[l.id]).length}/{shown.length} complete</span></div>
               <div className="progress" style={{ margin: '14px 0' }}><i style={{ width: (shown.length ? (shown.filter((l) => progress[l.id]).length / shown.length) * 100 : 0) + '%' }} /></div>
               {units.map((unit) => <div key={unit}><h3>{unit}</h3>
                 {shown.filter((l) => l.unit === unit).map((l) => { const i = shown.indexOf(l); const p = progress[l.id]; return (
                   <div className={'lesson' + (p ? ' done' : '')} key={l.id}>
                     <div className="num">{p ? '✓' : i + 1}</div>
-                    <div><h4>{l.title}</h4><p>Keys: {l.keys}{p ? ' · Best ' + p.wpm + ' WPM · ' + p.accuracy + '% accuracy' : ''}</p></div>
+                    <div><h4>{l.title}</h4><p>Focus: {l.keys}{p ? ' · Best ' + p.wpm + ' WPM · ' + p.accuracy + '% accuracy' : ''}</p></div>
                     <button className="btn teal" onClick={() => startLesson(l)}>{p ? 'Practise Again' : 'Start'}</button>
                   </div>); })}
               </div>)}
             </div>
 
             <div className="panel" id="practice">
-              <div className="row"><h2 style={{ margin: 0 }}>⌨️ {lesson.title}</h2><span className="spacer" /><button className="btn" onClick={() => startLesson(lesson)}>↻ Restart</button></div>
-              <p className="muted">Click the box below and type the text. Keep your fingers on the home row and look at the screen, not the keyboard.</p>
+              <div className="row"><h2 style={{ margin: 0 }}>⌨️ {lesson.title}</h2><span className="spacer" />{soundBtn}<button className="btn" onClick={() => startLesson(lesson)}>↻ Restart</button></div>
+              <p className="muted">Click the box below and type the text. {soundOn ? 'You will hear a key click, a ding for correct letters, a buzz for mistakes, and each letter and word spoken aloud.' : 'Sound is muted — turn it on to hear key clicks and spoken letters.'}</p>
               <div className="typing-text" onClick={() => inputRef.current?.focus()}>
                 {target.map((c, i) => <span key={i} className={i < typedChars.length ? (typedChars[i] === c ? 'ok' : 'bad') : i === typedChars.length ? 'cur' : ''}>{c}</span>)}
               </div>
@@ -196,7 +252,7 @@ export default function Home() {
           </section>
 
           <section className="panel" id="admin"><h2>🛠️ Admin</h2>
-            <p className="muted">Site owners: enter the admin key (set <code>ADMIN_KEY</code> in Vercel; demo default <code>shika-admin</code>) to view students and add lessons.</p>
+            <p className="muted">Site owners: enter the admin key (set <code>ADMIN_KEY</code> in Vercel) to view students and add lessons.</p>
             <form onSubmit={loadAdmin}><div className="field"><label>Admin key</label><input type="password" value={adminKey} onChange={(e) => setAdminKey(e.target.value)} placeholder="Admin key" /></div>
             <button className="btn teal">Open Admin Panel</button></form>
             {admin && <div style={{ marginTop: 16 }}><p><b>Storage:</b> {admin.storage}<br /><b>Students:</b> {admin.users.length} · <b>Scores:</b> {admin.totalScores} · <b>Custom lessons:</b> {admin.customLessons}</p>
@@ -205,7 +261,7 @@ export default function Home() {
                 <div className="field"><label>Title</label><input value={newLesson.title} onChange={(e) => setNewLesson({ ...newLesson, title: e.target.value })} required /></div>
                 <div className="field"><label>Text to type</label><textarea rows="3" value={newLesson.text} onChange={(e) => setNewLesson({ ...newLesson, text: e.target.value })} required /></div>
                 <div className="row"><select value={newLesson.lang} onChange={(e) => setNewLesson({ ...newLesson, lang: e.target.value })}><option value="en">English</option><option value="bn">বাংলা</option></select>
-                <select value={newLesson.level} onChange={(e) => setNewLesson({ ...newLesson, level: e.target.value })}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
+                <select value={newLesson.level} onChange={(e) => setNewLesson({ ...newLesson, level: e.target.value })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="very-hard">Very Hard</option></select>
                 <button className="btn">Add Lesson</button></div></form></div>}
           </section>
         </div>
