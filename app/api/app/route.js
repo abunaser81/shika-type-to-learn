@@ -4,6 +4,7 @@ import { findUser, createUser, saveProgress, addScore, leaderboard, customLesson
 export const dynamic = 'force-dynamic';
 const json = (data, status = 200) => NextResponse.json(data, { status });
 const isAdmin = (body) => body.adminKey && body.adminKey === (process.env.ADMIN_KEY || 'shika-admin');
+const LEVELS = ['easy', 'medium', 'hard', 'very-hard'];
 
 export async function GET() {
   try {
@@ -55,7 +56,7 @@ export async function POST(req) {
       if (!isAdmin(body)) return json({ error: 'Wrong admin key.' }, 403);
       const { title, text, lang, level } = body.lesson || {};
       if (!title || !text) return json({ error: 'Lesson title and text are required.' }, 400);
-      const lesson = { id: 'custom-' + Date.now(), title, text, lang: lang === 'bn' ? 'bn' : 'en', level: ['beginner','intermediate','advanced'].includes(level) ? level : 'beginner', unit: 'Custom Lessons', keys: 'custom' };
+      const lesson = { id: 'custom-' + Date.now(), title, text, lang: lang === 'bn' ? 'bn' : 'en', level: LEVELS.includes(level) ? level : 'easy', unit: 'Custom Lessons', keys: 'custom' };
       await addLesson(lesson);
       return json({ lesson });
     }
