@@ -9,3 +9,37 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;text-align:lef
 .modal-bg{position:fixed;inset:0;background:#062a3188;z-index:50;display:grid;place-items:center;padding:18px}.modal{background:#fff;border-radius:20px;padding:28px;width:min(430px,100%);box-shadow:0 20px 50px #0005}.field{margin:12px 0}.field label{display:block;font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:12px;border:2px solid #c9dee1;border-radius:10px}.err{background:#ffe3e3;color:#a4161a;padding:10px 14px;border-radius:10px;font-weight:700}.okmsg{background:#dcf5e5;color:#146c2e;padding:10px 14px;border-radius:10px;font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.footer{background:#0b3b44;color:#d9eef1;text-align:center;padding:30px 20px}.footer b{color:#ffd84d}.muted{color:#5b737b}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 @media(max-width:900px){.layout,.hero-in,.grid2{grid-template-columns:1fr}.nav{display:none}.key{min-width:32px;height:40px;font-size:13px}.key.space{width:200px}.metrics{grid-template-columns:repeat(2,1fr)}}
+
+/* Mobile responsive header: prevent nav/buttons being cut off */
+html,body{overflow-x:hidden;max-width:100%}
+.topbar-in{flex-wrap:wrap}
+.topbar-in .btn{white-space:nowrap;flex-shrink:0}
+.logo{white-space:nowrap;flex-shrink:0}
+@media(max-width:900px){
+.topbar-in{gap:10px;padding:10px 12px}
+.logo{font-size:22px}
+.topbar-in .btn{padding:8px 12px;font-size:14px;border-radius:8px}
+.topbar-in .btn:first-of-type{margin-left:auto}
+.nav{display:flex;order:3;flex-basis:100%;margin-left:0;gap:18px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;font-size:15px}
+.hero-in{padding:32px 16px 28px}
+.wrap{padding:22px 12px 44px}
+.panel{padding:16px;overflow-x:auto}
+.lesson{flex-wrap:wrap}
+.lesson .btn{margin-left:58px}
+}
+@media(max-width:420px){
+.topbar-in{gap:8px;padding:9px 10px}
+.logo{font-size:19px}
+.topbar-in .btn{padding:7px 9px;font-size:13px}
+.nav{gap:14px}
+.nav a{font-size:14px}
+.hero h1{font-size:32px}
+.hero p{font-size:16px}
+.stats{gap:6px}
+.stat b{font-size:22px}
+.key{min-width:26px;height:36px;font-size:11px;padding:0 3px}
+.krow{gap:4px}
+.key.space{width:170px}
+}
