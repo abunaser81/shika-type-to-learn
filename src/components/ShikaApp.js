@@ -168,10 +168,10 @@ export default function Home() {
     <div>
       <header className="topbar"><div className="topbar-in">
         <a className="logo" href="#top">shika<span>type</span></a>
-        <nav className="nav"><a href="#lessons">Lessons</a><a href="#practice">Practice</a><a href="#leaderboard">Leaderboard</a><a href="#admin">Admin</a></nav>
+        <nav className="nav"><a href="#lessons">Lessons</a><a href="#practice">Practice</a><a href="#leaderboard">Leaderboard</a>{user&&<a href="#admin">Admin</a>}</nav>
         {soundBtn}
         {user ? <><span>👋 {user.name}</span><button className="btn ghost" onClick={logout}>Log Out</button></>
-          : <><button className="btn ghost" onClick={() => setAuthMode('login')}>Log In</button><button className="btn" onClick={() => setAuthMode('signup')}>Sign Up Free!</button></>}
+          : <button className="btn" onClick={() => setAuthMode('login')}>Login</button>}
       </div></header>
 
       <section className="hero" id="top"><div className="hero-in">
