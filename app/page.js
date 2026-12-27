@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LESSONS, LEVELS, KEYBOARDS } from '../lib/lessons';
+import { LESSONS, LEVELS, KEYBOARDS } from '../lib/lessons';import GrammarLesson from './GrammarLesson';
 
 const api = async (body) => {
   const r = await fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -223,8 +223,8 @@ export default function Home() {
             <div className="panel" id="practice">
               <div className="row"><h2 style={{ margin: 0 }}>⌨️ {lesson.title}</h2><span className="spacer" />{soundBtn}<button className="btn" onClick={() => startLesson(lesson)}>↻ Restart</button></div>
               <p className="muted">Click the box below and type the text. {soundOn ? 'You will hear a key click, a ding for correct letters, a buzz for mistakes, and each letter and word spoken aloud.' : 'Sound is muted — turn it on to hear key clicks and spoken letters.'}</p>
-              <div className="typing-text" onClick={() => inputRef.current?.focus()}>
-                {target.map((c, i) => <span key={i} className={i < typedChars.length ? (typedChars[i] === c ? 'ok' : 'bad') : i === typedChars.length ? 'cur' : ''}>{c}</span>)}
+              {lesson.level === 'grammar' && <GrammarLesson lesson={lesson} typed={typed} elapsed={elapsed} soundOn={soundOn} onRestart={() => startLesson(lesson)} onNext={() => { const list = allLessons.filter((l) => l.lang === lesson.lang && l.level === lesson.level); const n = list[list.indexOf(lesson) + 1]; if (n) startLesson(n); }} />}               <div className="typing-text" onClick={() => inputRef.current?.focus()}> 
+                <div className="typing-text" onClick={() => inputRef.current?.focus()}>{target.map((c, i) => <span key={i} className={i < typedChars.length ? (typedChars[i] === c ? 'ok' : 'bad') : i === typedChars.length ? 'cur' : ''}>{c}</span>)}
               </div>
               <input ref={inputRef} className="typing-input" value={typed} onChange={onType} placeholder={lesson.lang === 'bn' ? 'এখানে টাইপ করুন…' : 'Start typing here…'} autoComplete="off" autoCapitalize="off" spellCheck="false" />
               <div className="metrics">
