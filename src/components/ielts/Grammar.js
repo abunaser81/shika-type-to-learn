@@ -1,0 +1,2 @@
+import {grammar} from '../../lib/ieltsData';
+export default function Grammar(){return <section><h2>🧩 Grammar</h2><p>Key structures for a higher band score in writing and speaking.</p>{grammar.map((g,i)=><div key={i} style={{background:'#fff',border:'1px solid #dbe7dd',borderRadius:14,padding:16,margin:'12px 0'}}><h3 style={{margin:'0 0 6px'}}>{g.title}</h3><p>{g.rule}</p><p><i>{g.example}</i></p></div>)}</section>;}
