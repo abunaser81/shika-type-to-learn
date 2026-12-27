@@ -1,4 +1,2 @@
 import ShikaApp from '../src/components/ShikaApp';
-export default function Page(){return <ShikaApp/>}
-
-
+export default function Page(){return <><div style={{background:'#14532d',color:'#fff',padding:'14px 18px',display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:10,fontFamily:'system-ui,sans-serif'}}><b>🎓 New: IELTS Preparation</b><span>Listening · Reading · Writing · Speaking · Vocabulary · Grammar · Mock Test</span><a href="/ielts" style={{background:'#fff',color:'#14532d',padding:'8px 16px',borderRadius:999,fontWeight:800,textDecoration:'none'}}>Start IELTS →</a></div><ShikaApp/></>;}
