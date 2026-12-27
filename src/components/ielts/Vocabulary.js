@@ -1,0 +1,4 @@
+'use client';
+import {useState} from 'react';
+import {vocabulary} from '../../lib/ieltsData';
+export default function Vocabulary(){const [i,setI]=useState(0);const [show,setShow]=useState(false);const v=vocabulary[i];return <section><h2>📚 Vocabulary</h2><p>Band 7+ academic words. Guess the meaning, then reveal it.</p><div style={{background:'#f0fdf4',padding:24,borderRadius:14,textAlign:'center'}}><p style={{fontSize:34,fontWeight:900}}>{v.word}</p>{show?<><p style={{fontSize:18}}>{v.meaning}</p><p><i>{v.example}</i></p></>:<button onClick={()=>setShow(true)} style={{background:'#15803d',color:'#fff',border:0,borderRadius:10,padding:'12px 20px',fontWeight:800,cursor:'pointer'}}>Show meaning</button>}<p>{i+1}/{vocabulary.length}</p><button onClick={()=>{setI((i+1)%vocabulary.length);setShow(false);}} style={{borderRadius:10,padding:'12px 20px',fontWeight:800,cursor:'pointer'}}>Next word →</button></div></section>;}
