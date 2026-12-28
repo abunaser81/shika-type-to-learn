@@ -1,7 +1,151 @@
-export const listening={title:'Section 1: Library membership',script:'Receptionist: Good morning, City Library. How can I help? Student: I would like to join the library. Receptionist: Membership is free for students. You can borrow up to six books for three weeks. The library opens at nine and closes at eight in the evening.',questions:[{q:'How many books can a student borrow?',options:['Three','Six','Eight'],answer:1},{q:'How long can books be kept?',options:['One week','Two weeks','Three weeks'],answer:2},{q:'What time does the library close?',options:['Six','Eight','Nine'],answer:1}]};
-export const reading={title:'The growth of online learning',passage:'Online learning has grown rapidly in the last decade. Students can study from home, repeat lessons and learn at their own pace. However, online courses require discipline because there is no fixed classroom routine. Many universities now combine online lessons with face-to-face tutorials, giving learners flexibility and personal support.',questions:[{q:'Why do students like online learning?',options:['It is always free','They can learn at their own pace','It needs no discipline'],answer:1},{q:'What problem is mentioned?',options:['No internet','It requires discipline','Too many tutorials'],answer:1},{q:'What do many universities do now?',options:['Close classrooms','Combine online and face-to-face study','Stop tutorials'],answer:1}]};
-export const writingTasks=[{task:'Task 1',prompt:'The chart shows the percentage of students who used public transport in three cities between 2010 and 2020. Summarise the information by selecting and reporting the main features.',min:150},{task:'Task 2',prompt:'Some people believe university education should be free for all students. To what extent do you agree or disagree?',min:250}];
-export const speaking=[{part:'Part 1',q:'Where do you live, and what do you like about your hometown?'},{part:'Part 2',q:'Describe a skill you would like to learn. Say what it is, why you want to learn it, and how you would learn it.'},{part:'Part 3',q:'How has technology changed the way people learn new skills?'}];
-export const vocabulary=[{word:'significant',meaning:'important or large',example:'There was a significant increase in online students.'},{word:'approximately',meaning:'about, nearly',example:'Approximately 60 percent of students use buses.'},{word:'consequently',meaning:'as a result',example:'Prices rose; consequently, fewer people travelled.'},{word:'beneficial',meaning:'helpful or good',example:'Regular exercise is beneficial for health.'},{word:'trend',meaning:'a general direction of change',example:'The chart shows an upward trend.'},{word:'whereas',meaning:'in contrast',example:'Dhaka grew quickly, whereas the village changed slowly.'}];
-export const grammar=[{title:'Present perfect',rule:'have/has + past participle, for past actions connected to now.',example:'Online learning has grown rapidly.'},{title:'Comparatives',rule:'Use -er than or more ... than to compare.',example:'This course is more flexible than the old one.'},{title:'Conditionals',rule:'If + present simple, will + verb for likely future results.',example:'If fees fall, more students will apply.'},{title:'Passive voice',rule:'be + past participle, common in Task 1.',example:'The library was opened in 2010.'}];
-export const mockQuestions=[...listening.questions.map(q=>({...q,section:'Listening'})),...reading.questions.map(q=>({...q,section:'Reading'})),{section:'Vocabulary',q:'Significant means:',options:['small','important','difficult'],answer:1},{section:'Grammar',q:'Choose the correct sentence:',options:['She has lived here since 2020.','She have lived here since 2020.','She living here since 2020.'],answer:0},{section:'Grammar',q:'If it rains, we ___ at home.',options:['stay','will stay','stayed yesterday'],answer:1},{section:'Vocabulary',q:'Approximately means:',options:['exactly','about','never'],answer:1}];
+// Full IELTS course: Listening, Reading, Writing, Speaking, Vocabulary, Grammar and Mock Test.
+const Q = (q, options, answer) => ({ q, options, answer });
+
+export const listening = {
+  title: "Complete Listening: library, campus tour, study group and lecture (Sections 1-4)",
+  script: "SECTION 1. Receptionist: Good morning, City Library. How can I help? Student: I would like to join the library. Receptionist: Membership is free for students. You can borrow six books at a time, and each loan lasts three weeks. The library opens at nine in the morning and closes at eight in the evening. On Sundays it closes earlier, at five. Student: Can I reserve a study room? Receptionist: Yes. Rooms on the second floor can be booked for two hours, but you must bring your student card. Late books cost twenty pence per day. SECTION 2. Guide: Welcome to the campus tour. The science building is opposite the main gate, next to the sports centre. The student union, where you can buy food and join societies, is behind the library. Our language centre offers free conversation classes every Tuesday and Thursday at four o clock. The bus to the city centre leaves every fifteen minutes from outside the engineering building. SECTION 3. Tutor: For your group project on renewable energy, divide the work fairly. Maria will research solar power, Ahmed will study wind turbines, and Chen will collect local data. You must present for ten minutes next Friday and submit a report of two thousand words. Do not copy text from websites; use your own words and list every source. SECTION 4. Lecturer: Urban green spaces reduce summer temperatures, clean the air and improve mental health. A study of forty cities found that neighbourhoods with more trees had lower rates of stress. However, parks need regular maintenance and safe lighting, otherwise people may avoid them after dark. Cities should therefore involve local residents when they design new parks.",
+  questions: [
+    Q("How many books can a student borrow at one time?", ["four", "six", "eight"], 1),
+    Q("How long does each loan last?", ["one week", "two weeks", "three weeks"], 2),
+    Q("What time does the library close on weekdays?", ["five", "eight", "nine"], 1),
+    Q("Where are the bookable study rooms?", ["ground floor", "second floor", "behind the library"], 1),
+    Q("How much is the fine for a late book per day?", ["ten pence", "twenty pence", "fifty pence"], 1),
+    Q("The science building is next to", ["the sports centre", "the student union", "the language centre"], 0),
+    Q("Free conversation classes are held", ["every morning", "on Tuesday and Thursday", "only on Fridays"], 1),
+    Q("How often does the city bus leave?", ["every ten minutes", "every fifteen minutes", "every thirty minutes"], 1),
+    Q("Who will research solar power?", ["Maria", "Ahmed", "Chen"], 0),
+    Q("How long must the group presentation be?", ["five minutes", "ten minutes", "twenty minutes"], 1),
+    Q("According to the lecture, green spaces can", ["raise summer temperatures", "improve mental health", "replace public transport"], 1),
+    Q("Cities should involve local residents because parks need", ["more cars", "design that people will use safely", "fewer trees"], 1),
+  ],
+};
+
+export const reading = {
+  title: "Complete Reading: online learning, cities and the environment",
+  passage: "Online learning has grown rapidly in the last decade. Students can study from home, repeat lessons and learn at their own pace, which is especially helpful for people who work or care for children. Recorded lectures allow learners to pause difficult sections, while online quizzes give immediate feedback. However, online learning requires discipline. Without a fixed timetable, some students postpone work until the final week. Others miss the motivation and friendship of a real classroom. For these reasons, many universities now combine online materials with face-to-face seminars, a model often called blended learning.\n\nCities face a different challenge: growth. As populations rise, traffic congestion, air pollution and housing costs increase. Planners respond by improving public transport, building cycle lanes and protecting green spaces. Trees are not merely decoration; they provide shade, absorb carbon dioxide and give people places to exercise. Research also links access to parks with lower stress. Yet planting trees is not enough. If a park is dark, dirty or difficult to reach, residents will not use it. Successful cities therefore maintain public spaces and ask local communities what they need.\n\nTechnology can support both education and city life, but it is not a complete solution. A fast internet connection cannot replace a good teacher, and an app cannot create a safe park. The best results come when technology, skilled people and clear public policy work together. In education, this means trained tutors, well-designed materials and regular feedback. In cities, it means reliable buses, affordable homes and neighbourhoods where daily needs are within walking distance. In both cases, the goal is the same: to give everyone a fair chance to learn, work and live well.",
+  questions: [
+    Q("Online learning is especially helpful for people who", ["work or care for children", "dislike reading", "live on campus"], 0),
+    Q("Recorded lectures allow learners to", ["skip every lesson", "pause difficult sections", "avoid feedback"], 1),
+    Q("What problem can occur without a fixed timetable?", ["Students postpone work", "Lessons become shorter", "Fees increase"], 0),
+    Q("Blended learning combines", ["online materials and face-to-face seminars", "exams and holidays", "books and television"], 0),
+    Q("As city populations rise, all of these increase EXCEPT", ["congestion", "housing costs", "empty roads"], 2),
+    Q("Trees in cities", ["only decorate streets", "absorb carbon dioxide", "increase pollution"], 1),
+    Q("People may avoid a park if it is", ["dark or dirty", "near their home", "full of trees"], 0),
+    Q("Successful cities ask local communities", ["to leave", "what they need", "to pay more tax"], 1),
+    Q("The writer says technology is", ["a complete solution", "not a complete solution", "useless"], 1),
+    Q("Good online education needs", ["trained tutors and feedback", "only an app", "no materials"], 0),
+    Q("The main idea of the passage is that", ["technology alone solves every problem", "people, policy and technology must work together", "cities should stop growing"], 1),
+    Q("True, False or Not Given: Blended learning is used by many universities.", ["True", "False", "Not Given"], 0),
+  ],
+};
+
+export const writingTasks = [
+  { task: "Task 1", minWords: 150, min: 150, prompt: "The chart shows the percentage of students who used public transport in three cities between 2010 and 2020. Dhaka rose from 35% to 58%, London from 62% to 71%, and Sydney from 28% to 44%. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words." },
+  { task: "Task 1", minWords: 150, min: 150, prompt: "The table shows household spending in 2000 and 2020. Housing rose from 22% to 31%, food fell from 28% to 21%, transport stayed at 15%, and leisure rose from 8% to 14%. Summarise the information and make comparisons where relevant. Write at least 150 words." },
+  { task: "Task 1", minWords: 150, min: 150, prompt: "The process diagram shows how rainwater is collected from roofs, filtered, stored in tanks, and then used for gardens and toilets. Describe the process in your own words. Write at least 150 words." },
+  { task: "Task 1", minWords: 150, min: 150, prompt: "The maps show a village in 1990 and today. In 1990 there were farms, one school and a small market. Today there are houses, a supermarket, a sports centre and a new road, but the river and church remain. Summarise the main changes. Write at least 150 words." },
+  { task: "Task 1", minWords: 150, min: 150, prompt: "Write a formal letter to a college. Explain that you cannot attend a course next month, give your reasons, and ask whether you can join a later course or receive a refund. Write at least 150 words." },
+  { task: "Task 2", minWords: 250, min: 250, prompt: "Some people believe university education should be free for all students. To what extent do you agree or disagree? Give reasons and examples. Write at least 250 words." },
+  { task: "Task 2", minWords: 250, min: 250, prompt: "Many people now work from home. Discuss the advantages and disadvantages of remote work. Write at least 250 words." },
+  { task: "Task 2", minWords: 250, min: 250, prompt: "Traffic congestion is a serious problem in many cities. What are the causes, and what solutions can governments and individuals use? Write at least 250 words." },
+  { task: "Task 2", minWords: 250, min: 250, prompt: "Some people think children should learn a foreign language at primary school, while others think they should wait until secondary school. Discuss both views and give your opinion. Write at least 250 words." },
+  { task: "Task 2", minWords: 250, min: 250, prompt: "Technology has changed the way people communicate. Is this a positive or negative development? Give reasons and examples. Write at least 250 words." },
+];
+
+export const speaking = [
+  { part: "Part 1", q: "Where do you live, and what do you like about your hometown?" },
+  { part: "Part 1", q: "What do you enjoy doing in your free time? Why?" },
+  { part: "Part 1", q: "Do you prefer studying alone or with other people?" },
+  { part: "Part 1", q: "How often do you use public transport?" },
+  { part: "Part 1", q: "What kind of weather do you like most?" },
+  { part: "Part 1", q: "Do you enjoy cooking? What food can you make?" },
+  { part: "Part 2", q: "Describe a skill you would like to learn. Say what it is, why you want to learn it, how you would learn it, and how it would help you." },
+  { part: "Part 2", q: "Describe a memorable journey. Say where you went, who you were with, what happened, and why you remember it." },
+  { part: "Part 2", q: "Describe a person who has influenced you. Say who this person is, how you know them, what they did, and how they influenced you." },
+  { part: "Part 2", q: "Describe a place in your country that visitors should see. Say where it is, what people can do there, and why it is special." },
+  { part: "Part 2", q: "Describe a time when you helped someone. Say who you helped, what the problem was, what you did, and how you felt." },
+  { part: "Part 2", q: "Describe an important goal you have. Say what it is, why it matters, what steps you will take, and when you hope to achieve it." },
+  { part: "Part 3", q: "How has technology changed the way people communicate?" },
+  { part: "Part 3", q: "Should university education be free? Why or why not?" },
+  { part: "Part 3", q: "What can governments do to reduce traffic congestion?" },
+  { part: "Part 3", q: "Is it better for children to learn languages early?" },
+  { part: "Part 3", q: "How will work change in the next twenty years?" },
+  { part: "Part 3", q: "What makes a city a good place to live?" },
+];
+
+export const vocabulary = [
+  ["significant", "important or large", "There was a significant increase in online students."],
+  ["approximately", "about, nearly", "Approximately half of the students travel by bus."],
+  ["contribute", "help to cause or give something", "Trees contribute to cleaner air."],
+  ["beneficial", "helpful, producing good results", "Regular exercise is beneficial for health."],
+  ["trend", "a general direction of change", "The trend shows steady growth."],
+  ["whereas", "used to contrast two facts", "London rose slowly, whereas Dhaka rose quickly."],
+  ["essential", "very necessary", "Clean water is essential for life."],
+  ["access", "the ability to use or reach something", "Students need access to the internet."],
+  ["decline", "a fall or decrease", "There was a decline in car use."],
+  ["increase", "a rise", "The city saw an increase in population."],
+  ["majority", "most of a group", "The majority of students prefer blended learning."],
+  ["minority", "a smaller part of a group", "Only a minority cycle to college."],
+  ["consequence", "a result of an action", "Pollution is a consequence of heavy traffic."],
+  ["solution", "a way of solving a problem", "Better buses are one solution."],
+  ["environment", "the natural world around us", "We must protect the environment."],
+  ["pollution", "harmful substances in air, water or land", "Air pollution affects children most."],
+  ["congestion", "too much traffic in one place", "Congestion wastes time and fuel."],
+  ["affordable", "cheap enough to buy", "Cities need affordable housing."],
+  ["efficient", "working well without waste", "Trains are an efficient form of transport."],
+  ["opportunity", "a chance to do something", "Education creates opportunity."],
+  ["responsibility", "a duty to deal with something", "Governments have a responsibility to provide schools."],
+  ["individual", "one person", "Each individual can save energy."],
+  ["society", "people living together in a community", "Education benefits the whole of society."],
+  ["evidence", "facts that show something is true", "The evidence supports this view."],
+  ["argument", "reasons for or against an idea", "Her argument is clear and logical."],
+  ["advantage", "a good feature", "Flexibility is an advantage of online study."],
+  ["disadvantage", "a bad feature", "Isolation is a disadvantage of remote work."],
+  ["however", "used to introduce a contrast", "The course is difficult; however, it is useful."],
+  ["therefore", "for that reason", "Fees are high; therefore, some students cannot attend."],
+  ["overall", "in general, considering everything", "Overall, public transport use increased."],
+].map(([word, meaning, example]) => ({ word, meaning, example }));
+
+export const grammar = [
+  { title: "Present perfect", rule: "have/has + past participle, for past actions connected to now.", example: "Online learning has grown rapidly." },
+  { title: "Past simple", rule: "Use the past form for finished actions with a past time.", example: "The library opened in 1990." },
+  { title: "Comparatives", rule: "Use -er than or more ... than to compare two things.", example: "Dhaka grew faster than London." },
+  { title: "Superlatives", rule: "Use the -est or the most ... for the highest degree.", example: "London had the highest figure." },
+  { title: "First conditional", rule: "If + present simple, will + verb, for real future results.", example: "If buses improve, more people will use them." },
+  { title: "Second conditional", rule: "If + past simple, would + verb, for imaginary situations.", example: "If education were free, more students would attend." },
+  { title: "Passive voice", rule: "be + past participle, when the action is more important than the doer.", example: "Rainwater is filtered and stored." },
+  { title: "Relative clauses", rule: "Use who, which or that to add information about a noun.", example: "Students who work need flexible courses." },
+  { title: "Articles", rule: "Use a/an for one new thing, the for a specific thing, and no article for general plural ideas.", example: "A park can improve the health of a city." },
+  { title: "Subject-verb agreement", rule: "A singular subject takes a singular verb; a plural subject takes a plural verb.", example: "The number of students is rising." },
+  { title: "Countable and uncountable nouns", rule: "Use many with countable nouns and much with uncountable nouns.", example: "Many students need much more support." },
+  { title: "Linking words", rule: "Use however for contrast, therefore for result, and moreover to add a point.", example: "Fees are high; therefore, access is unfair." },
+  { title: "Modal verbs", rule: "Use should for advice, must for necessity, and may/might for possibility.", example: "Governments should invest in transport." },
+  { title: "Future forms", rule: "Use will for predictions and decisions; use going to for plans.", example: "Cities will grow, and planners are going to build parks." },
+  { title: "Gerunds and infinitives", rule: "Use verb-ing after enjoy/avoid and to + verb after want/decide.", example: "She enjoys learning and wants to study abroad." },
+  { title: "Complex sentences", rule: "Join a main clause with a subordinate clause using although, because or while.", example: "Although online study is flexible, it requires discipline." },
+];
+
+const extraMock = [
+  { section: "Vocabulary", ...Q("Significant means:", ["small", "important or large", "recent"], 1) },
+  { section: "Vocabulary", ...Q("Approximately means:", ["exactly", "about", "rarely"], 1) },
+  { section: "Vocabulary", ...Q("Affordable means:", ["cheap enough to buy", "very expensive", "difficult to find"], 0) },
+  { section: "Vocabulary", ...Q("Congestion is:", ["clean air", "too much traffic", "a new road"], 1) },
+  { section: "Vocabulary", ...Q("Whereas is used to:", ["contrast facts", "give an example", "show a result"], 0) },
+  { section: "Vocabulary", ...Q("A consequence is:", ["a cause", "a result", "a question"], 1) },
+  { section: "Grammar", ...Q("Online learning ___ rapidly since 2015.", ["has grown", "grow", "growing yesterday"], 0) },
+  { section: "Grammar", ...Q("Dhaka grew ___ than London.", ["fast", "faster", "fastest"], 1) },
+  { section: "Grammar", ...Q("If buses improve, more people ___ them.", ["will use", "uses", "used yesterday"], 0) },
+  { section: "Grammar", ...Q("Rainwater ___ in tanks.", ["stores", "is stored", "storing"], 1) },
+  { section: "Grammar", ...Q("Students ___ work need flexible courses.", ["who", "which place", "where time"], 0) },
+  { section: "Grammar", ...Q("The number of students ___ rising.", ["are", "is", "be"], 1) },
+  { section: "Writing", ...Q("Task 1 must be at least:", ["100 words", "150 words", "250 words"], 1) },
+  { section: "Writing", ...Q("Task 2 must be at least:", ["150 words", "200 words", "250 words"], 2) },
+  { section: "Speaking", ...Q("In Speaking Part 2, you should speak for:", ["up to two minutes", "ten seconds", "twenty minutes"], 0) },
+  { section: "Speaking", ...Q("A good Part 3 answer gives:", ["one word", "an opinion, reasons and examples", "a memorised essay"], 1) },
+];
+
+export const mockQuestions = [
+  ...listening.questions.map((q) => ({ ...q, section: "Listening" })),
+  ...reading.questions.map((q) => ({ ...q, section: "Reading" })),
+  ...extraMock,
+];
