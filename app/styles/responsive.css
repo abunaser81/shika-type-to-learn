@@ -1,0 +1,1 @@
+@media(max-width:900px){.layout,.hero-in,.grid2{grid-template-columns:1fr}.nav{display:none}.key{min-width:32px;height:40px;font-size:13px}.key.space{width:200px}.metrics{grid-template-columns:repeat(2,1fr)}}
